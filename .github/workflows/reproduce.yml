@@ -1,0 +1,68 @@
+name: Reproduce LOGOS
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Computation
+        required: true
+        type: choice
+        default: full
+        options: [full, quick, search]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MODE: ${{ inputs.mode || (github.event_name == 'pull_request' && 'quick') || 'full' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: ".python-version"
+          cache: pip
+      - name: Check release version
+        id: release
+        run: |
+          tag="$(python reproduce.py --version | cut -d' ' -f2)"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Test inputs, Fourier conventions and error detection
+        run: python -m unittest discover -s tests -v
+      - name: Check the installed command outside the source directory
+        run: |
+          python -m pip install --no-deps .
+          python -m pip check
+          cd "$RUNNER_TEMP"
+          logos-simulate --quick --output "$(mktemp -d)"
+      - name: Run numerical experiments
+        run: |
+          case "$MODE" in
+            full)   python reproduce.py ;;
+            quick)  python reproduce.py --quick ;;
+            search) python reproduce.py --search ;;
+            *) exit 2 ;;
+          esac
+      - name: Save results and diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logos-${{ steps.release.outputs.tag }}-${{ env.MODE }}
+          path: results/
+          if-no-files-found: warn

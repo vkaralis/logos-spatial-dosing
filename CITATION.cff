@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "To cite this software, use the author, title and version below."
+title: "LOGOS — Spatial dosing simulations"
+type: software
+version: "0.5.2"
+date-released: 2026-12-14
+license: MIT
+authors:
+  - family-names: Karalis
+    given-names: Vangelis D.
+keywords:
+  - logos
+  - dose-optimization
+  - dosing-regimens
+  - mathematical-modeling
+  - computational-pharmacology
+  - model-informed-precision-dosing
+  - treatment-optimization
+  - drug-safety
+  - reaction-diffusion
+  - fourier-analysis
+  - scientific-computing
+  - reproducible-research

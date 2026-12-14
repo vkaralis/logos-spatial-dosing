@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logos-simulations"
+version = "0.5.2"
+description = "Reproducible Fourier simulations of spatial dosing, therapeutic response and tissue injury"
+readme = "README.md"
+requires-python = "==3.12.*"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Vangelis D. Karalis"}]
+dependencies = ["numpy==2.3.5", "scipy==1.17.0", "matplotlib==3.10.9"]
+keywords = [
+    "logos", "dose-optimization", "dosing-regimens", "mathematical-modeling",
+    "computational-pharmacology", "model-informed-precision-dosing",
+    "treatment-optimization", "drug-safety", "reaction-diffusion",
+    "fourier-analysis", "scientific-computing", "reproducible-research",
+]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.scripts]
+logos-simulate = "logos_simulations.reproduce:main"
+
+[tool.setuptools]
+packages = ["logos_simulations", "logos_simulations.verification", "logos_simulations.search"]
+package-dir = {logos_simulations = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+logos_simulations = ["pyproject.toml", "data/*.csv", "data/*.txt", "reference/targets.json"]
+"logos_simulations.verification" = ["kernel.cpp"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100

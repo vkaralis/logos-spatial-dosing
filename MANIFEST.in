@@ -1,0 +1,6 @@
+include .gitattributes .gitignore .python-version
+include CHANGELOG.md CITATION.cff LICENSE README.md requirements.txt
+include .github/workflows/reproduce.yml
+include data/README.md search/README.md verification/README.md
+include reference/histories.png tools/topics.py
+recursive-include tests *.py
